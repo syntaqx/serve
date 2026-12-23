@@ -1,34 +1,57 @@
 name: rebuild
 
 # Re-publish the newest release image every week so it picks up base image
-# (Alpine) security patches between releases. This re-runs the release
-# workflow against the latest v* tag, producing the same tags a release does.
+# (Alpine) security patches between releases. Only the release's own tags
+# (X.Y.Z, X.Y, X) are refreshed; latest is published from main by the Go
+# workflow, so it is left alone here.
 on:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 5 * * 1"
   workflow_dispatch:
 
 permissions:
-  actions: write
   contents: read
 
 jobs:
 
-  dispatch:
+  resolve:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+      tags: ${{ steps.tag.outputs.tags }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       -
-        name: Re-run release for latest tag
+        name: Find latest release tag
+        id: tag
         env:
-          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ github.repository }}
         run: |
-          tag="$(git tag --list 'v*' --sort=-v:refname | head -n1)"
+          tag="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -Ev -- '-' | head -n1)"
           if [ -z "$tag" ]; then
             echo "No release tags found; nothing to rebuild."
             exit 0
           fi
+          version="${tag#v}"
+          minor="${version%.*}"
+          major="${version%%.*}"
           echo "Rebuilding $tag"
-          gh workflow run release.yml --ref "$tag"
+          {
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "tags=$IMAGE:$version,$IMAGE:$minor,$IMAGE:$major"
+          } >> "$GITHUB_OUTPUT"
+
+  docker:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.tag != '' }}
+    uses: ./.github/workflows/docker.yml
+    with:
+      push: true
+      ref: ${{ needs.resolve.outputs.tag }}
+      version: ${{ needs.resolve.outputs.version }}
+      extra-tags: ${{ needs.resolve.outputs.tags }}
+    secrets: inherit

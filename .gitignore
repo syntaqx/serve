@@ -28,3 +28,6 @@ dist/
 # Local configurations
 .env*
 compose.override.yml
+
+# Local secrets
+.private/
