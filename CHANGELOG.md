@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Hub automated builds are retired): every pull request builds the image,
   merges to `main` publish `latest` and `sha-<commit>`, and both `latest` and
   the newest release's tags are rebuilt weekly for base image patches.
+- CI tests and lints on the latest stable Go release instead of a pinned
+  toolchain, so Go patch releases are picked up automatically.
 
 ## [0.9.0] - 2026-12-23
 
