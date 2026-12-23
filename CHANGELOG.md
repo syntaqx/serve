@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-23
+
+### Added
+- `serve healthcheck` subcommand that probes the local health endpoint, so
+  images without a shell or `wget` can declare a Docker `HEALTHCHECK`.
+- Weekly scheduled rebuild of the latest release image to pick up base image
+  security patches between releases.
+- `govulncheck` in CI.
+
+### Changed
+- The Docker image's `HEALTHCHECK` now uses `serve healthcheck` instead of
+  `wget`, and works when TLS is enabled.
+- Build with the Go 1.27.5 toolchain (`go 1.26.5` remains the minimum) and
+  Alpine 3.25.
+
 ## [0.8.0] - 2026-08-14
 
 ### Added
@@ -41,5 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   indirection, replaced by real integration tests.
 - The `serve.Options` struct, replaced by functional options.
 
-[Unreleased]: https://github.com/syntaqx/serve/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/syntaqx/serve/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/syntaqx/serve/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/syntaqx/serve/compare/v0.7.1...v0.8.0

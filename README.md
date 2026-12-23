@@ -162,6 +162,18 @@ The following configuration options are available:
 * `--debug` enable debug logging
 * `--version` print version information and exit
 
+### Commands
+
+* `serve version` print version information and exit
+* `serve healthcheck` probe a running server's health endpoint and exit non-zero
+  unless it answers `200 OK`. It uses the same flags and `SERVE_*`/`PORT`
+  variables as the server (falling back to the other scheme if the configured
+  one fails), so it works as a container `HEALTHCHECK` without a shell or `wget`:
+
+  ```dockerfile
+  HEALTHCHECK CMD ["serve", "healthcheck"]
+  ```
+
 ## Development
 
 To develop `serve` or interact with its source code in any meaningful way, be
@@ -186,7 +198,7 @@ properly appended to your `$PATH`, can now be used:
 
 ```sh
 $ serve version
-serve version v0.8.0 windows/amd64 go1.26.5
+serve version v0.9.0 windows/amd64 go1.27.5
 ```
 
 ## Using `serve` manually

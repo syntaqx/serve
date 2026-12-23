@@ -28,8 +28,10 @@ EXPOSE 8080
 
 VOLUME ["/var/www"]
 
-# Liveness probe against the auth-free health endpoint (works with TLS off).
+# Liveness probe against the auth-free health endpoint. The built-in
+# subcommand reads the same SERVE_*/PORT config as the server, handles TLS,
+# and needs no shell or wget in the image.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=2s --retries=3 \
-  CMD wget -qO- "http://127.0.0.1:${PORT}/healthz" >/dev/null 2>&1 || exit 1
+  CMD ["serve", "healthcheck"]
 
 CMD ["serve", "--dir", "/var/www"]

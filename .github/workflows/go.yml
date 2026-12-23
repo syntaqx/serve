@@ -25,6 +25,9 @@ jobs:
         name: Test
         run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
       -
+        name: Vulnerability check
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      -
         name: Upload coverage reports to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v7
