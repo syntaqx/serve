@@ -39,7 +39,7 @@ jobs:
           files: coverage.out
 
   # Builds the image on every PR (replacing Docker Hub autotest) and publishes
-  # latest + sha-<commit> from main once tests pass.
+  # latest from main once tests pass.
   docker:
     needs: test
     uses: ./.github/workflows/docker.yml
