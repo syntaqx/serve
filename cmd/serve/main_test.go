@@ -5,6 +5,10 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"testing"
 	"time"
@@ -12,6 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/syntaqx/serve/internal/config"
+	"github.com/syntaqx/serve/internal/middleware"
 )
 
 func TestRunVersionSubcommand(t *testing.T) {
@@ -28,6 +33,34 @@ func TestRunVersionFlag(t *testing.T) {
 	err := run(context.Background(), []string{"-version"}, &stdout, &stderr)
 	require.NoError(t, err)
 	assert.Contains(t, stdout.String(), "serve version")
+}
+
+func TestRunHealthcheckSubcommand(t *testing.T) {
+	srv := httptest.NewServer(middleware.Health("/healthz")(http.NotFoundHandler()))
+	defer srv.Close()
+	u, err := url.Parse(srv.URL)
+	require.NoError(t, err)
+	host, port, err := net.SplitHostPort(u.Host)
+	require.NoError(t, err)
+
+	var stdout, stderr bytes.Buffer
+	err = run(context.Background(), []string{"-host", host, "-port", port, "healthcheck"}, &stdout, &stderr)
+	require.NoError(t, err)
+	assert.Empty(t, stderr.String())
+}
+
+func TestRunHealthcheckUnhealthy(t *testing.T) {
+	srv := httptest.NewServer(http.NotFoundHandler())
+	u, err := url.Parse(srv.URL)
+	require.NoError(t, err)
+	host, port, err := net.SplitHostPort(u.Host)
+	require.NoError(t, err)
+	srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	err = run(context.Background(), []string{"-host", host, "-port", port, "healthcheck"}, &stdout, &stderr)
+	assert.Error(t, err)
+	assert.Contains(t, stderr.String(), "healthcheck")
 }
 
 func TestRunParseError(t *testing.T) {
@@ -110,6 +143,7 @@ func TestMainInvokesExit(t *testing.T) {
 func TestPositionalDir(t *testing.T) {
 	assert.Equal(t, "public", positionalDir([]string{"public"}))
 	assert.Equal(t, "", positionalDir([]string{"version"}))
+	assert.Equal(t, "", positionalDir([]string{"healthcheck"}))
 	assert.Equal(t, "", positionalDir(nil))
 }
 

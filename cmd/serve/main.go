@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -52,6 +53,14 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return commands.Version(version, stdout)
 	}
 
+	if len(positional) > 0 && positional[0] == "healthcheck" {
+		if err := commands.Healthcheck(ctx, cfg); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return err
+		}
+		return nil
+	}
+
 	dir, err := resolveDir(cfg.Directory, positionalDir(positional))
 	if err != nil {
 		logger.Error("resolve directory", "error", err)
@@ -70,9 +79,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 }
 
 // positionalDir returns the first positional argument to use as the serve
-// directory, ignoring the reserved "version" subcommand.
+// directory, ignoring the reserved "version" and "healthcheck" subcommands.
 func positionalDir(args []string) string {
-	if len(args) > 0 && args[0] != "version" {
+	if len(args) > 0 && args[0] != "version" && args[0] != "healthcheck" {
 		return args[0]
 	}
 	return ""
