@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-23
+
 ### Added
 - `serve healthcheck` subcommand that probes the local health endpoint, so
   images without a shell or `wget` can declare a Docker `HEALTHCHECK`.
@@ -54,5 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   indirection, replaced by real integration tests.
 - The `serve.Options` struct, replaced by functional options.
 
-[Unreleased]: https://github.com/syntaqx/serve/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/syntaqx/serve/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/syntaqx/serve/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/syntaqx/serve/compare/v0.7.1...v0.8.0

@@ -198,7 +198,7 @@ properly appended to your `$PATH`, can now be used:
 
 ```sh
 $ serve version
-serve version v0.8.0 windows/amd64 go1.26.5
+serve version v0.9.0 windows/amd64 go1.27.5
 ```
 
 ## Using `serve` manually
