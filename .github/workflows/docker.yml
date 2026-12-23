@@ -8,6 +8,21 @@ on:
         type: boolean
         default: false
         required: false
+      ref:
+        description: "Git ref to build (defaults to the triggering ref)"
+        type: string
+        default: ""
+        required: false
+      version:
+        description: "Version to stamp into the binary (defaults to the computed tag)"
+        type: string
+        default: ""
+        required: false
+      extra-tags:
+        description: "Additional comma-separated image tags (e.g. for a release rebuild)"
+        type: string
+        default: ""
+        required: false
     outputs:
       image:
         description: "Output Image"
@@ -23,6 +38,8 @@ jobs:
       -
         name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - name: Set output vars
         id: vars
         run: echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
@@ -33,9 +50,7 @@ jobs:
         with:
           images: ${{ github.repository }}
           tags: |
-            type=schedule
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=ref,event=branch
+            type=raw,value=latest,enable=${{ inputs.ref == '' && github.ref == 'refs/heads/main' }}
             type=ref,event=pr
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -48,6 +63,9 @@ jobs:
         name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
       -
+        # Only needed to push; skipping it lets PR builds (including Dependabot
+        # and forks, which get no secrets) still verify the image builds.
+        if: ${{ inputs.push }}
         name: Login to DockerHub
         uses: docker/login-action@v4
         with:
@@ -60,13 +78,15 @@ jobs:
           context: .
           push: ${{ inputs.push }}
           build-args: |
-            VERSION=${{ steps.meta.outputs.version }}
-          tags: ${{ steps.meta.outputs.tags }}
+            VERSION=${{ inputs.version || steps.meta.outputs.version }}
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            ${{ inputs.extra-tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=registry,ref=${{ github.repository }}:buildcache
-          cache-to: type=registry,ref=${{ github.repository }}:buildcache,mode=max
+          cache-to: ${{ inputs.push && format('type=registry,ref={0}:buildcache,mode=max', github.repository) || '' }}
       -
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ inputs.push }}
         name: Update Docker Hub Description
         uses: peter-evans/dockerhub-description@v5
         with:
