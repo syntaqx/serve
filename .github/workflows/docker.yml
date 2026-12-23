@@ -23,26 +23,17 @@ on:
         type: string
         default: ""
         required: false
-    outputs:
-      image:
-        description: "Output Image"
-        value: ${{ github.repository }}:sha-${{ jobs.build.outputs.version }}
 
 jobs:
 
   build:
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.vars.outputs.sha_short }}
     steps:
       -
         name: Checkout
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-      - name: Set output vars
-        id: vars
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
       -
         name: Docker meta
         id: meta
@@ -55,7 +46,6 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            type=sha
       -
         name: Set up QEMU
         uses: docker/setup-qemu-action@v4
